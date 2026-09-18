@@ -9,6 +9,13 @@
 <meta property="og:title" content="동영상 압축 · 용량 줄이기">
 <meta property="og:description" content="업로드 없이 브라우저 안에서만 압축합니다. 카톡 300MB·지메일 25MB 목표 용량 자동 맞춤.">
 <meta property="og:type" content="website">
+<!-- 링크 미리보기 그림: 스크래퍼는 절대 주소만 읽으므로 배포 주소로 적는다. 그림은 make_thumbnail.py og 가 만든 og-image.png(1200×630) -->
+<meta property="og:image" content="https://hwj-hub.github.io/video_compress/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="동영상 압축 — 486MB 영상을 카카오톡 한도 300MB 아래인 290MB로 줄인 모습">
+<meta property="og:url" content="https://hwj-hub.github.io/video_compress/">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='88'%3E%F0%9F%8E%AC%3C/text%3E%3C/svg%3E">
 <style>
 *,*::before,*::after{box-sizing:border-box}
@@ -28,7 +35,7 @@
  }
 }
 html,body{margin:0;padding:0}
-body{background:var(--bg);color:var(--fg);line-height:1.55;
+body{background:var(--bg);color:var(--fg);line-height:1.55;word-break:keep-all;overflow-wrap:break-word;
   font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Malgun Gothic","Apple SD Gothic Neo",Roboto,sans-serif;
   -webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
 .wrap{max-width:940px;margin:0 auto;padding:0 14px calc(56px + env(safe-area-inset-bottom))}
@@ -77,7 +84,7 @@ header{text-align:center;padding:16px 0 4px}
 .srcbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .srcbar .fname{flex:1 1 200px;min-width:0;font-size:14px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .facts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-.facts div{flex:1 1 22%;min-width:76px;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:9px 10px}
+.facts div{flex:1 1 22%;min-width:98px;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:9px 10px}
 .facts b{display:block;font-size:10.5px;font-weight:700;color:var(--muted);letter-spacing:.03em}
 .facts span{display:block;font-size:15px;font-weight:800;margin-top:2px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 
