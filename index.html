@@ -40,11 +40,42 @@ body{background:var(--bg);color:var(--fg);line-height:1.55;word-break:keep-all;o
   -webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
 .wrap{max-width:940px;margin:0 auto;padding:0 14px calc(56px + env(safe-area-inset-bottom))}
 
-/* ══ 광고 슬롯 ══ */
-.ad-slot{display:flex;align-items:center;justify-content:center;margin:10px auto;overflow:hidden}
+/* ══ 광고 슬롯 ══ 자리만 비워 두고 화면 폭에 맞는 크기를 AD 가 채운다.
+   크기를 미리 잡아 두어 광고가 늦게 떠도 화면이 밀리지 않는다(애드핏: 광고 공간은 고정되어야 함) */
+.ad-slot{display:flex;align-items:center;justify-content:center;margin:10px auto;max-width:100%}
 .ad-top{width:320px;height:50px;max-width:100%}
 .ad-ph{width:100%;height:100%;display:flex;align-items:center;justify-content:center;border:1px dashed var(--line);
   border-radius:8px;background:var(--card2);color:var(--muted);font-size:11px;letter-spacing:.08em;font-weight:600}
+.ad-lab{display:block;text-align:center;font-size:9.5px;font-weight:700;letter-spacing:.14em;color:var(--muted);opacity:.7;margin:12px 0 -4px}
+body.no-ad .ad-slot,.ad-none{display:none !important}
+/* 본문 광고는 버튼·입력칸에서 넉넉히 떼어 놓는다 — 실수로 눌리는 자리는 금지 */
+#ad-mid{margin:18px auto}
+
+/* ── 하단 오버형 ── 콘텐츠를 가리지 않도록 본문 아래 여백을 같이 늘린다(애드핏: 콘텐츠를 덮는 배치 금지).
+   핵심 작업 중(작업 카드가 화면에 있거나, 압축 중이거나, 입력칸에 커서가 있을 때)에는 띄우지 않는다 */
+#anchor{position:fixed;left:0;right:0;bottom:0;z-index:45;display:flex;align-items:center;justify-content:center;
+  background:var(--card);border-top:1px solid var(--line);box-shadow:0 -8px 22px -14px rgba(0,0,0,.55);
+  padding:8px 4px calc(8px + env(safe-area-inset-bottom));transform:translateY(120%);
+  /* 바 위쪽에 붙은 「광고」 라벨·닫기는 translateY 로 내려도 화면에 걸쳐 남는다 — 통째로 감춘다 */
+  visibility:hidden;pointer-events:none;transition:transform .22s,visibility 0s linear .22s}
+#anchor.on{transform:none;visibility:visible;pointer-events:auto;transition:transform .22s,visibility 0s}
+#anchor .ad-slot{margin:0}
+#anchor .amk{position:absolute;left:10px;top:-11px;font-size:9px;font-weight:700;letter-spacing:.1em;color:var(--muted);
+  background:var(--card);border:1px solid var(--line);border-radius:5px;padding:0 5px;line-height:15px}
+/* 닫기는 광고 영역 밖에 둔다 — 광고 안에 닫기 버튼을 넣는 것은 금지(오클릭 방지) */
+#anchor .axl{position:absolute;right:6px;top:-38px;width:36px;height:36px;border-radius:50%;cursor:pointer;
+  border:1px solid var(--line);background:var(--card);color:var(--muted);font-size:13px;line-height:1;box-shadow:var(--shadow)}
+#anchor .axl::before{content:'';position:absolute;inset:-6px}
+body.anch .wrap{padding-bottom:calc(124px + env(safe-area-inset-bottom))}
+body.anch #toast{bottom:calc(118px + env(safe-area-inset-bottom))}
+@media (min-width:980px){#anchor{display:none}}
+
+/* ── 저장 완료 카드 ── 화면을 덮지 않고 본문 흐름 안에 펼친다 */
+#doneCard{border-color:color-mix(in srgb,var(--ok) 40%,var(--line))}
+#doneCard .ad-lab{margin-top:16px}
+.dmsg{margin:0 0 10px;font-size:14px;font-weight:700;line-height:1.6}
+.dsteps{margin:0;padding:0 0 0 20px;font-size:13px;font-weight:600;line-height:1.75;color:var(--muted)}
+.dsteps b{color:var(--fg);font-weight:800}
 
 header{text-align:center;padding:16px 0 4px}
 .logo{display:inline-flex;align-items:center;gap:9px;font-size:22px;font-weight:800;letter-spacing:-.02em}
@@ -239,24 +270,16 @@ footer b{color:var(--fg)}
 <body>
 <div class="wrap">
 
-<!-- ╔══════════════════════════════════════════════════════════════╗
-     ║  광고 슬롯 · 상단 320 × 50 · 카카오 애드핏                     ║
-     ║  단위 ID: DAN-GIUZ8lUh6zwNNRrA  (이 도구 전용 · 2026-09-09 발급) ║
-     ║  바꿀 일이 생기면 아래 data-ad-unit 값만 고치면 됩니다.          ║
-     ║  ※ 티스토리 포스팅 본문에 같은 단위를 또 넣으면                  ║
-     ║     한 화면에 두 번 노출되어 애드핏 정책 위반입니다.             ║
-     ║     본문에 광고를 넣으려면 다른 단위를 발급해 쓰세요.            ║
-     ║  · 광고를 빼려면 아래 <ins>·<script> 두 줄만 지우면 됩니다      ║
-     ║  · 광고 스크립트는 영상 데이터에 접근하지 않습니다               ║
-     ║  · 주소는 반드시 https:// 로 (file:// 로 열 때 //t1... 은 깨짐) ║
-     ╚══════════════════════════════════════════════════════════════╝ -->
-<div class="ad-slot ad-top" id="ad-top">
-  <ins class="kakao_ad_area" style="display:none;"
-    data-ad-unit="DAN-GIUZ8lUh6zwNNRrA"
-    data-ad-width="320"
-    data-ad-height="50"></ins>
-  <script type="text/javascript" src="https://t1.kakaocdn.net/kas/static/ba.min.js" async></script>
-</div>
+<!-- ╔══════════════════════════════════════════════════════════════════════╗
+     ║  광고 자리 ① 맨 위 · 320×50 (모바일·PC 같은 크기)                     ║
+     ║  단위 ID 는 스크립트 아래쪽 AD.units 한 곳에서 바꿉니다.               ║
+     ║  ins·script 를 여기 직접 쓰지 않고 AD 가 넣는 이유                     ║
+     ║   · 보이는 자리만 부르려고(안 보이는 광고는 부르지 않음)               ║
+     ║   · 한 페이지 4개 제한을 코드 한 곳에서 지키려고                       ║
+     ║  크기는 휴대폰에 들어가는 것만 씁니다 — 320×50 · 320×100 · 300×250     ║
+     ║  한 화면에 4곳 — ① 맨 위 ② 본문 ③ 저장 완료 카드 ④ 하단 오버형(모바일) ║
+     ╚══════════════════════════════════════════════════════════════════════╝ -->
+<div class="ad-slot ad-top" id="ad-top"></div>
 <!-- ══ 광고 슬롯 끝 ══ -->
 
 <header>
@@ -442,6 +465,21 @@ footer b{color:var(--fg)}
   </div>
 </section>
 
+<!-- ══ 저장 완료 ══ 창으로 덮지 않고 본문에 펼친다 — 광고 ③ 300×250 이 여기 들어간다 -->
+<section class="card hide" id="doneCard">
+  <h2><span>저장했습니다</span><button class="mini" id="doneHide" type="button">닫기</button></h2>
+  <p class="dmsg" id="doneMsg"></p>
+  <ol class="dsteps">
+    <li>받은 영상을 <b>직접 재생해</b> 소리·길이·세로 방향이 맞는지 보세요.</li>
+    <li>보낼 곳에서 막히면 <b>해상도를 한 단계 낮추거나</b> 구간을 더 잘라 다시 만드세요.</li>
+    <li>원본 영상은 <b>지우지 말고 따로 보관</b>하세요. 줄인 화질은 되돌릴 수 없습니다.</li>
+  </ol>
+  <div id="doneAd"><span class="ad-lab">광고</span><div class="ad-slot" id="ad-done"></div></div>
+</section>
+
+<!-- 광고 ② 본문 320×100 — 작업 카드가 다 끝난 자리(버튼·입력칸에서 18px 이상 띄운다) -->
+<div class="ad-slot" id="ad-mid"></div>
+
 <!-- ══ 설명 ══ -->
 <section class="card">
   <h2><span>이럴 때 씁니다</span></h2>
@@ -456,7 +494,7 @@ footer b{color:var(--fg)}
 
 <section class="card">
   <h2><span>자주 묻는 것</span></h2>
-  <details><summary>정말 서버에 안 올라가나요?</summary><p>네. 이 페이지는 <b>HTML 파일 하나</b>이고, 영상을 읽고 다시 만드는 일을 전부 브라우저 안에서 합니다. 파일을 보내는 코드가 없습니다. 페이지를 연 뒤 <b>인터넷을 끊고</b> 써 보면 그대로 동작합니다(상단 광고만 안 보입니다).</p></details>
+  <details><summary>정말 서버에 안 올라가나요?</summary><p>네. 이 페이지는 <b>HTML 파일 하나</b>이고, 영상을 읽고 다시 만드는 일을 전부 브라우저 안에서 합니다. 파일을 보내는 코드가 없습니다. 페이지를 연 뒤 <b>인터넷을 끊고</b> 써 보면 그대로 동작합니다(광고만 안 보입니다).</p></details>
   <details><summary>왜 MP4·MOV만 되나요?</summary><p>이 도구는 영상 파일의 구조를 <b>직접 해석</b>해서 소리 트랙을 손대지 않고 그대로 옮깁니다. 그래서 구조가 같은 계열(MP4·M4V·MOV)만 지원합니다. AVI·WMV·MKV·WebM은 읽지 못합니다. 안드로이드·아이폰·디지털카메라·화면 녹화는 대부분 MP4나 MOV라 그대로 넣으면 됩니다.</p></details>
   <details><summary>목표 용량을 넣으면 정확히 그 크기가 되나요?</summary><p>그 <b>이하</b>로 맞추는 것이 목표입니다. 소리 트랙 크기는 정확히 알 수 있어서 미리 빼 두고, 남는 만큼을 영상에 나눠 줍니다. 다만 영상 압축은 장면에 따라 실제 크기가 예상보다 몇 % 오갈 수 있어서, <b>결과가 목표를 넘으면 자동으로 한 번 더 낮춰 다시 압축</b>합니다. 최종 크기는 결과 화면에 실제 값으로 표시됩니다.</p></details>
   <details><summary>화질이 얼마나 떨어지나요?</summary><p>설정을 바꿀 때마다 <b>가운데 3초를 실제로 그 설정대로 압축해</b> 원본과 나란히 보여 줍니다. 전체를 압축하기 전에 눈으로 먼저 확인하세요. 화질이 아깝다면 해상도를 한 단계 낮추는 편이(예: 1080p → 720p) 같은 용량에서 훨씬 깨끗합니다.</p></details>
@@ -484,6 +522,9 @@ footer b{color:var(--fg)}
 </footer>
 
 </div>
+<!-- 광고 ④ 하단 오버형 320×50 — 휴대폰에서 읽는 구간에만 올라온다. 닫기는 광고 영역 밖 -->
+<div id="anchor"><span class="amk">광고</span><div class="ad-slot" id="ad-anchor"></div>
+  <button class="axl" id="anchorX" type="button" aria-label="광고 닫기">✕</button></div>
 <div id="toast"></div>
 <script>
 "use strict";
@@ -1607,7 +1648,7 @@ function resetAll(){
   SRC = null; INFO = null;
   $('#srcVideo').removeAttribute('src'); $('#pvA').removeAttribute('src'); $('#pvB').removeAttribute('src');
   $('#outVideo').removeAttribute('src');
-  ['#srcCard','#trimCard','#optCard','#estCard','#runCard','#outCard'].forEach(s => $(s).classList.add('hide'));
+  ['#srcCard','#trimCard','#optCard','#estCard','#runCard','#outCard','#doneCard'].forEach(s => $(s).classList.add('hide'));
   $('#drop').classList.remove('small');
   $('#drop .t1').textContent = '동영상을 여기에 끌어다 놓으세요';
   note('#srcNote','',''); note('#runNote','',''); note('#estNote','','');
@@ -2029,6 +2070,151 @@ async function runCompress(){
   }
 }
 
+/* ════════════════════════════════════════════════════════════
+   광고(카카오 애드핏) — 한 화면에 최대 4곳까지만
+     ① 맨 위 320×50  ② 본문 320×100  ③ 저장 완료 카드 300×250  ④ 하단 오버형 320×50(모바일)
+   지키는 것
+     · 콘텐츠를 가리지 않는다 — 오버형은 본문 아래 여백을 같이 늘린다
+     · 안 보이는 자리는 미리 부르지 않는다(노출수를 인위적으로 늘리는 수단 금지).
+       애드핏 로더는 자기가 뜰 때 있는 ins 만 읽어서, 뒤늦게 넣은 ins 는 빈 채로 남는다
+     · 작업 중에는 오버형을 내려 둔다(핵심 행동 중 광고 노출 금지)
+     · 저장 완료 광고는 창으로 덮지 않고 본문에 카드로 펼친다(콘텐츠를 가리는 배치 금지)
+   ※ 단위 ID 는 애드핏에서 크기별로 따로 발급받아 아래 units 에만 적으면 된다.
+     같은 ID 를 두 자리에 쓰면 한 화면에 두 번 노출되어 정책 위반이다.
+   ════════════════════════════════════════════════════════════ */
+const AD = {
+  /* 애드핏 배너 크기 중 휴대폰에도 들어가는 320×50 · 320×100 · 300×250 만 쓴다.
+     PC 전용(728×90 · 160×600)을 섞지 않으면 같은 단위를 두 화면에서 그대로 쓸 수 있다 */
+  units: {
+    top:    { id: 'DAN-GIUZ8lUh6zwNNRrA', w: 320, h: 50 },   /* 맨 위 · 모바일과 PC 크기가 같아 하나로 겸한다 */
+    mid:    { id: 'DAN-ssAYnrXJFDBl71MP', w: 320, h: 100 },  /* 본문 · 모바일·PC 같은 자리라 하나로 쓴다 */
+    done:   { id: 'DAN-5o5XBRf5LohgCmKG', w: 300, h: 250 },  /* 저장 완료 카드 · 모바일·PC 공통 */
+    anchor: { id: 'DAN-G7iSqja1smZb35TY', w: 320, h: 50 }    /* 모바일 하단 오버형 (PC 에서는 안 뜬다) */
+  },
+  iframeOk: true,   /* 티스토리 글(iframe) 안에서도 띄운다 — 끄려면 false */
+  popup: true,      /* 저장 완료 카드 */
+  overlay: true,    /* 하단 오버형 */
+  init() {
+    this.off = window.top !== window.self && !this.iframeOk;
+    this.pc = window.matchMedia('(min-width:980px)').matches;
+    if (this.off) { document.body.classList.add('no-ad'); return; }  /* 빈 자리가 남지 않게 접는다 */
+    this.put($('#ad-top'), 'top');
+    this.put($('#ad-mid'), 'mid');
+    /* 숨어 있는 자리(하단 오버형·저장 완료 카드)는 여기서 만들지 않는다.
+       화면에 나온 다음에 부른다 — 안 보이는 동안 부르면 보는 사람 없이 노출만 잡히고,
+       애드핏도 「노출수를 인위적으로 늘리는 수단」을 금지한다 */
+    this.load();
+    $('#doneHide').addEventListener('click', () => this.hideDone());
+    $('#anchorX').addEventListener('click', () => { this.closed = true; this.sync(); });
+    window.addEventListener('scroll', () => this.sync(), { passive: true });
+    window.addEventListener('resize', () => this.sync(), { passive: true });
+    document.addEventListener('focusin', () => this.sync());
+    document.addEventListener('focusout', () => setTimeout(() => this.sync(), 0));
+    /* 내려받기를 누른 뒤에 완료 카드를 펼친다 */
+    $('#dlBtn').addEventListener('click', () => {
+      if ($('#dlBtn').getAttribute('href')) this.done('영상을 저장했습니다. 보내기 전에 이것만 확인하세요.');
+    });
+    this.sync();
+  },
+  /* 자리에 ins 를 만들어 둔다. 단위 ID 를 아직 안 넣었으면 점선 자리만 그리고 요청은 보내지 않는다.
+     높이는 min-height 로 — 내려온 광고가 적어 놓은 높이보다 길어도 잘리지 않게 */
+  put(box, key, preload) {
+    const u = this.units[key];
+    if (!box || !u || box.dataset.ad) return;
+    /* 창 크기가 바뀌어 자리가 늘어나도 한 페이지 4개를 넘기지 않는다(애드핏 SDK 도 4개까지만 받는다) */
+    if (document.querySelectorAll('ins.kakao_ad_area').length >= 4) return;
+    box.dataset.ad = key;
+    box.style.width = u.w + 'px';
+    if (/XXXX/.test(u.id)) { box.style.height = u.h + 'px'; box.innerHTML = '<div class="ad-ph">광고 ' + u.w + ' × ' + u.h + '</div>'; return; }
+    box.style.minHeight = u.h + 'px';
+    /* 광고가 안 내려오면 빈 칸이 남는다 — 공식 콜백으로 접는다. 단위가 여럿이면 이름이 서로 달라야 한다 */
+    const fail = 'adNone_' + box.id.replace(/-/g, '_');
+    window[fail] = () => {
+      box.classList.add('ad-none');
+      if (key === 'anchor') { this.closed = true; this.sync(); }
+      if (key === 'done') { const w = $('#doneAd'); if (w) w.classList.add('ad-none'); }
+    };
+    const ins = document.createElement('ins');
+    ins.className = 'kakao_ad_area'; ins.style.display = 'none';
+    ins.setAttribute('data-ad-unit', u.id);
+    ins.setAttribute('data-ad-width', String(u.w));
+    ins.setAttribute('data-ad-height', String(u.h));
+    ins.setAttribute('data-ad-onfail', fail);
+    /* preload 를 켜면 애드핏이 「보이는 자리인가」 검사를 건너뛰고 0.7초마다 도는
+       preload 차례에 그려 넣는다 — 아직 숨어 있는 자리는 이 길로만 채울 수 있다 */
+    if (preload) ins.setAttribute('data-ad-preload', 'Y');
+    box.appendChild(ins);
+    this.need = true;
+  },
+  /* 숨어 있던 자리를 화면에 내놓은 뒤에 부른다 */
+  show(box, key) {
+    if (this.off || !box || box.dataset.ad) return;
+    this.put(box, key, true);
+    this.load();
+    try {
+      const ins = box.querySelector('ins');
+      if (ins && window.adfit && typeof window.adfit.render === 'function') window.adfit.render(ins);
+    } catch (e) { /* 안 되면 0.7초 뒤 preload 차례가 채운다 */ }
+  },
+  /* 자리를 다 만든 뒤 딱 한 번 */
+  load() {
+    if (!this.need || this.loaded) return;
+    this.loaded = true;
+    const sc = document.createElement('script');
+    sc.type = 'text/javascript'; sc.async = true;
+    sc.src = 'https://t1.kakaocdn.net/kas/static/ba.min.js';
+    document.body.appendChild(sc);
+  },
+  /* 화면에 걸쳐 있으면 true */
+  onScreen(el) {
+    if (!el || el.classList.contains('hide')) return false;
+    const r = el.getBoundingClientRect();
+    if (!r.width && !r.height) return false;
+    return r.bottom > 0 && r.top < window.innerHeight;
+  },
+  /* 「작업 중」 판정 — 압축하는 중이거나, 영상을 넣고 자르고 맞추고 내려받는 카드가 화면에 있거나,
+     입력칸에 커서가 있는 동안. 이 도구에는 하단 고정 바가 없어 화면 위치로 본다 */
+  busy() {
+    if (typeof running === 'boolean' && running) return true;
+    const ae = document.activeElement;
+    if (ae && /^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName)) return true;
+    return ['#drop', '#srcCard', '#trimCard', '#optCard', '#estCard', '#runCard', '#outCard']
+      .some(q => this.onScreen($(q)));
+  },
+  /* 하단 오버형 — 읽는 구간에서만 올라온다 */
+  sync() {
+    if (this.off || !this.overlay) return;
+    /* 화면을 돌리거나 창을 줄이면 PC↔모바일이 바뀐다 — 한 번 재 두지 않고 그때마다 다시 본다.
+       PC 로 넘어가면 show 가 false 라, 아래에서 바와 여백이 같이 걷힌다 */
+    this.pc = window.matchMedia('(min-width:980px)').matches;
+    const show = !this.pc && !this.closed && !this.busy() && window.scrollY > 320
+      && !document.body.classList.contains('ia-lock');
+    if (show === this.shown) return;
+    this.shown = show;
+    /* 맨 아래까지 내려간 상태에서 바가 올라오면 늘어난 여백만큼 다시 맞춘다 — 마지막 줄이 바에 가리지 않게 */
+    const atBottom = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
+    $('#anchor').classList.toggle('on', show);
+    document.body.classList.toggle('anch', show);
+    if (show) {
+      this.show($('#ad-anchor'), 'anchor');
+      if (atBottom) window.scrollTo(0, document.documentElement.scrollHeight);
+    }
+  },
+  /* 저장이 끝나면 본문에 결과 카드를 펼치고 그쪽을 보여 준다 — 창으로 덮지 않는다 */
+  done(msg) {
+    if (this.off || !this.popup) return;
+    $('#doneMsg').textContent = msg;
+    $('#doneCard').classList.remove('hide');
+    this.show($('#ad-done'), 'done');
+    clearTimeout(this.goT);
+    this.goT = setTimeout(() => {
+      $('#doneCard').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      this.sync();
+    }, 250);
+  },
+  hideDone() { $('#doneCard').classList.add('hide'); this.sync(); }
+};
+
 /* ── 배선 ── */
 function boot(){
   if(!HAS_WC){
@@ -2077,6 +2263,7 @@ function boot(){
   window.addEventListener('beforeunload', e => { if(running){ e.preventDefault(); e.returnValue = ''; } });
 }
 boot();
+AD.init();
 </script>
 </body>
 </html>
